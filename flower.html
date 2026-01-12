@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reblooming Daisies for Kirsten</title>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        background: radial-gradient(circle at bottom, #020111, #000);
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+    }
+
+    canvas {
+        display: block;
+    }
+
+    button {
+        position: absolute;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 28px;
+        font-size: 18px;
+        border-radius: 30px;
+        border: none;
+        cursor: pointer;
+        background: linear-gradient(135deg, #ff7eb3, #ff4d6d);
+        color: white;
+        box-shadow: 0 0 20px rgba(255,100,150,0.7);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+        transform: translateX(-50%) scale(1.05);
+        box-shadow: 0 0 30px rgba(255,100,150,1);
+    }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<button onclick="rebloom()">Rebloom 🌸</button>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+});
+
+let bloom = 0;
+let time = 0;
+
+const daisies = [
+    { x: 0.5, size: 1.2 },
+    { x: 0.3, size: 0.8 },
+    { x: 0.7, size: 0.9 },
+    { x: 0.15, size: 0.6 },
+    { x: 0.85, size: 0.6 }
+];
+
+function rebloom() {
+    bloom = 0;
+}
+
+function drawStem(x, y) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, canvas.height);
+    ctx.strokeStyle = "#2ecc71";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+}
+
+function drawPetal(cx, cy, angle, radius) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(radius * 0.2, -radius * 0.7, 0, -radius);
+    ctx.quadraticCurveTo(-radius * 0.2, -radius * 0.7, 0, 0);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(255,255,255,0.8)";
+    ctx.shadowBlur = 12;
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawDaisy(x, size, sway) {
+    const cx = canvas.width * x + Math.sin(time + x * 10) * sway;
+    const cy = canvas.height * 0.6;
+
+    drawStem(cx, cy);
+
+    const radius = bloom * size;
+    const petals = 24;
+
+    for (let i = 0; i < petals; i++) {
+        drawPetal(cx, cy, (Math.PI * 2 / petals) * i, radius);
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.25, 0, Math.PI * 2);
+    ctx.fillStyle = "#f1c40f";
+    ctx.shadowColor = "#f39c12";
+    ctx.shadowBlur = 20;
+    ctx.fill();
+}
+
+function drawHeart(x, y, size) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.beginPath();
+    ctx.moveTo(0, size / 4);
+    ctx.bezierCurveTo(-size, -size / 2, -size, size / 1.5, 0, size);
+    ctx.bezierCurveTo(size, size / 1.5, size, -size / 2, 0, size / 4);
+
+    ctx.fillStyle = "#ff4d6d";
+    ctx.shadowColor = "rgba(255,80,120,1)";
+    ctx.shadowBlur = 35;
+    ctx.fill();
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 22px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowBlur = 0;
+    ctx.fillText("Kirsten", 0, size * 0.35);
+
+    ctx.restore();
+}
+
+function drawFireflies() {
+    for (let i = 0; i < 30; i++) {
+        ctx.beginPath();
+        ctx.arc(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height * 0.7,
+            2,
+            0,
+            Math.PI * 2
+        );
+        ctx.fillStyle = "rgba(255,255,180,0.6)";
+        ctx.shadowColor = "rgba(255,255,180,1)";
+        ctx.shadowBlur = 10;
+        ctx.fill();
+    }
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (bloom < 120) bloom += 0.5;
+    time += 0.01;
+
+    drawFireflies();
+
+    daisies.forEach(d => drawDaisy(d.x, d.size, 8));
+
+    const centerX = canvas.width * 0.5;
+    const heartY = canvas.height * 0.6 - bloom - 90 + Math.sin(time * 2) * 10;
+    drawHeart(centerX, heartY, 40);
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
