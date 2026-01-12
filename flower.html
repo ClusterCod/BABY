@@ -3,43 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <title>Reblooming Daisies for Kirsten</title>
+
 <style>
-    html, body {
-        margin: 0;
-        padding: 0;
-        background: radial-gradient(circle at bottom, #020111, #000);
-        overflow: hidden;
-        font-family: Arial, sans-serif;
-    }
+html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at bottom, #020111, #000);
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
 
-    canvas {
-        display: block;
-    }
+canvas {
+    display: block;
+}
 
-    button {
-        position: absolute;
-        bottom: 30px;
-        left: 50%;
-        transform: translateX(-50%);
-        padding: 12px 28px;
-        font-size: 18px;
-        border-radius: 30px;
-        border: none;
-        cursor: pointer;
-        background: linear-gradient(135deg, #ff7eb3, #ff4d6d);
-        color: white;
-        box-shadow: 0 0 20px rgba(255,100,150,0.7);
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
+button {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 28px;
+    font-size: 18px;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff7eb3, #ff4d6d);
+    color: white;
+    box-shadow: 0 0 20px rgba(255,100,150,0.7);
+}
 
-    button:hover {
-        transform: translateX(-50%) scale(1.05);
-        box-shadow: 0 0 30px rgba(255,100,150,1);
-    }
+button:hover {
+    box-shadow: 0 0 30px rgba(255,100,150,1);
+}
 </style>
 </head>
-<body>
 
+<body>
 <canvas id="canvas"></canvas>
 <button onclick="rebloom()">Rebloom 🌸</button>
 
@@ -47,35 +46,35 @@
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
-canvas.width = innerWidth;
-canvas.height = innerHeight;
-
-window.addEventListener("resize", () => {
+function resize() {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
-});
+}
+resize();
+addEventListener("resize", resize);
 
 let bloom = 0;
 let time = 0;
 
-const daisies = [
-    { x: 0.5, size: 1.2 },
-    { x: 0.3, size: 0.8 },
-    { x: 0.7, size: 0.9 },
-    { x: 0.15, size: 0.6 },
-    { x: 0.85, size: 0.6 }
+// Bouquet layout
+const bouquet = [
+    { x: -80, y: -40, size: 0.9, angle: -0.3 },
+    { x: 0,   y: -80, size: 1.2, angle: 0 },
+    { x: 80,  y: -40, size: 0.9, angle: 0.3 },
+    { x: -40, y: 20,  size: 0.7, angle: -0.15 },
+    { x: 40,  y: 20,  size: 0.7, angle: 0.15 }
 ];
 
 function rebloom() {
     bloom = 0;
 }
 
-function drawStem(x, y) {
+function drawStem(x1, y1, x2, y2) {
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, canvas.height);
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
     ctx.strokeStyle = "#2ecc71";
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4;
     ctx.stroke();
 }
 
@@ -89,7 +88,7 @@ function drawPetal(cx, cy, angle, radius) {
     ctx.quadraticCurveTo(radius * 0.2, -radius * 0.7, 0, -radius);
     ctx.quadraticCurveTo(-radius * 0.2, -radius * 0.7, 0, 0);
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#fff";
     ctx.shadowColor = "rgba(255,255,255,0.8)";
     ctx.shadowBlur = 12;
     ctx.fill();
@@ -97,30 +96,48 @@ function drawPetal(cx, cy, angle, radius) {
     ctx.restore();
 }
 
-function drawDaisy(x, size, sway) {
-    const cx = canvas.width * x + Math.sin(time + x * 10) * sway;
-    const cy = canvas.height * 0.6;
+function drawDaisy(cx, cy, size, tilt) {
+    const r = bloom * size;
+    const petals = 22;
 
-    drawStem(cx, cy);
-
-    const radius = bloom * size;
-    const petals = 24;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(tilt);
 
     for (let i = 0; i < petals; i++) {
-        drawPetal(cx, cy, (Math.PI * 2 / petals) * i, radius);
+        drawPetal(0, 0, (Math.PI * 2 / petals) * i, r);
     }
 
     ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.25, 0, Math.PI * 2);
+    ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
     ctx.fillStyle = "#f1c40f";
     ctx.shadowColor = "#f39c12";
     ctx.shadowBlur = 20;
     ctx.fill();
+
+    ctx.restore();
+}
+
+function drawFireflies() {
+    for (let i = 0; i < 25; i++) {
+        ctx.beginPath();
+        ctx.arc(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height * 0.6,
+            2,
+            0,
+            Math.PI * 2
+        );
+        ctx.fillStyle = "rgba(255,255,180,0.6)";
+        ctx.shadowColor = "rgba(255,255,180,1)";
+        ctx.shadowBlur = 10;
+        ctx.fill();
+    }
 }
 
 function drawHeart(x, y, size) {
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(x, y + Math.sin(time * 2) * 6);
 
     ctx.beginPath();
     ctx.moveTo(0, size / 4);
@@ -142,36 +159,38 @@ function drawHeart(x, y, size) {
     ctx.restore();
 }
 
-function drawFireflies() {
-    for (let i = 0; i < 30; i++) {
-        ctx.beginPath();
-        ctx.arc(
-            Math.random() * canvas.width,
-            Math.random() * canvas.height * 0.7,
-            2,
-            0,
-            Math.PI * 2
-        );
-        ctx.fillStyle = "rgba(255,255,180,0.6)";
-        ctx.shadowColor = "rgba(255,255,180,1)";
-        ctx.shadowBlur = 10;
-        ctx.fill();
-    }
-}
-
 function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (bloom < 120) bloom += 0.5;
+    if (bloom < 120) bloom += 0.6;
     time += 0.01;
 
     drawFireflies();
 
-    daisies.forEach(d => drawDaisy(d.x, d.size, 8));
+    const baseX = canvas.width / 2;
+    const baseY = canvas.height * 0.7;
 
-    const centerX = canvas.width * 0.5;
-    const heartY = canvas.height * 0.6 - bloom - 90 + Math.sin(time * 2) * 10;
-    drawHeart(centerX, heartY, 40);
+    // stems
+    bouquet.forEach(f => {
+        drawStem(
+            baseX + f.x,
+            baseY + f.y,
+            baseX,
+            canvas.height
+        );
+    });
+
+    // flowers
+    bouquet.forEach(f => {
+        drawDaisy(
+            baseX + f.x,
+            baseY + f.y,
+            f.size,
+            f.angle
+        );
+    });
+
+    drawHeart(baseX, baseY - bloom - 180, 60);
 
     requestAnimationFrame(animate);
 }
